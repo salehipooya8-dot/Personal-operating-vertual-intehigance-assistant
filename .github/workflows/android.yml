@@ -23,6 +23,14 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Install NDK and CMake
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "cmake;3.22.1" "ndk;26.1.10909125"
+
+      - name: Fetch whisper.cpp source (offline speech engine)
+        run: git clone --depth 1 --branch v1.7.4 https://github.com/ggerganov/whisper.cpp.git app/src/main/cpp/whisper.cpp
+
       - name: Build debug APK
         run: |
           set -o pipefail
@@ -40,6 +48,9 @@ jobs:
         with:
           name: POVIA-build-log
           path: build.log
+
+      - name: Check Whisper library is inside the APK
+        run: unzip -l app/build/outputs/apk/debug/app-debug.apk | grep libpovia_whisper.so
 
       - name: List APK output
         run: ls -lh app/build/outputs/apk/debug/
